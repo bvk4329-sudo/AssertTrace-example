@@ -3,7 +3,7 @@ import pytest
 
 
 def orders(customer):
-    return {"regular": [100], "student": [100]}.get(customer, [])
+    return {"regular": [100]}.get(customer, [])
 
 
 @pytest.mark.parametrize("customer", ["regular", "student"])
