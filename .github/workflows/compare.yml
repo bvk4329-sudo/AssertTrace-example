@@ -1,0 +1,26 @@
+name: Compare price checks
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: bvk4329-sudo/AssertTrace@27ea07347d9e4b14c424de1f41fa05108573a29a
+        with:
+          fail-on: none
+      - name: Confirm the missing student check
+        run: |
+          python - <<'PY'
+          import json
+          with open('asserttrace-results/report.json') as file:
+              report = json.load(file)
+          assert report['before']['passed'] == report['after']['passed'] == 2
+          assert report['before']['observations'] == 2
+          assert report['after']['observations'] == 1
+          assert [r['kind'] for r in report['changes']] == ['lost']
+          PY
